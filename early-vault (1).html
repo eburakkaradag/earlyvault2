@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f8ff;
+    --bg2: #e6f3fc;
+    --surface: #ffffff;
+    --border: #c8e4f5;
+    --border2: #d8eef9;
+    --text: #0d2137;
+    --muted: #6b90ab;
+    --primary: #2a9fd6;
+    --primary-light: #e3f4fc;
+    --primary-dark: #1a7aaa;
+    --green: #12a07a;
+    --green-bg: #e6f7f3;
+    --amber: #d08a00;
+    --amber-bg: #fdf6e3;
+    --sans: 'Outfit', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(42,159,214,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 1px 8px rgba(42,159,214,0.06);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto;
+    padding: 0 24px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.4px;
+    color: var(--text); display: flex; align-items: center; gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--primary), #5bbfe8);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 15px;
+  }
+  .logo span { color: var(--primary); }
+
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    padding: 6px 12px; border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--bg2); }
+  .nav-links a.active { color: var(--primary); background: var(--primary-light); }
+
+  .nav-right { display: flex; gap: 8px; align-items: center; }
+
+  .chip {
+    font-size: 11px; font-family: var(--mono);
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--green-bg); color: var(--green);
+    border: 1px solid #b3e8d8;
+  }
+
+  .btn {
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    padding: 8px 16px; border-radius: 9px;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-outline { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  /* PAGE */
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  /* HERO STRIP */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #4db8e8 100%);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    color: white;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px;
+  }
+  .hero-left h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .hero-left p { font-size: 13px; opacity: 0.85; max-width: 420px; line-height: 1.6; }
+  .hero-stats { display: flex; gap: 32px; flex-shrink: 0; }
+  .hero-stat { text-align: center; }
+  .hero-stat-val { font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .hero-stat-lbl { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-icon { font-size: 18px; margin-bottom: 10px; }
+  .stat-val {
+    font-size: 20px; font-weight: 700; font-family: var(--mono);
+    letter-spacing: -0.5px; margin-bottom: 2px;
+  }
+  .stat-val.blue { color: var(--primary); }
+  .stat-val.green { color: var(--green); }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card + .card { margin-top: 16px; }
+  .card-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+
+  /* TABS */
+  .tab-bar { display: flex; gap: 2px; padding: 10px 16px; border-bottom: 1px solid var(--border2); }
+  .tab {
+    font-size: 12px; font-weight: 500; font-family: var(--sans);
+    padding: 5px 12px; border-radius: 7px;
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .tab:hover:not(.active) { background: var(--bg2); color: var(--text); }
+
+  /* TOKEN ROWS */
+  .token-row {
+    display: grid; grid-template-columns: 40px 1fr auto;
+    gap: 14px; align-items: center;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border2);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .token-row:last-child { border-bottom: none; }
+  .token-row:hover { background: var(--bg); }
+
+  .token-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; background: var(--bg2);
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .token-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .token-meta { display: flex; gap: 6px; align-items: center; }
+
+  .badge {
+    font-size: 10px; font-family: var(--mono);
+    padding: 2px 7px; border-radius: 5px; font-weight: 500;
+  }
+  .badge-verified { background: var(--green-bg); color: var(--green); }
+  .badge-pending { background: var(--amber-bg); color: var(--amber); }
+  .badge-cat { background: var(--primary-light); color: var(--primary); }
+
+  .token-right { text-align: right; }
+  .token-apy { font-size: 15px; font-weight: 700; font-family: var(--mono); }
+  .token-apy.green { color: var(--green); }
+  .token-apy.amber { color: var(--amber); }
+  .token-apy-lbl { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* ACTIVITY */
+  .act-row {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 20px; border-bottom: 1px solid var(--border2);
+  }
+  .act-row:last-child { border-bottom: none; }
+  .act-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .act-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .act-time { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .act-val { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 600; text-align: right; }
+  .act-val-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  /* LIVE DOT */
+  .live { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--green); font-family: var(--mono); }
+  .live::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* RIGHT PANEL */
+  .pool-card {}
+  .pool-top {
+    padding: 20px;
+    background: linear-gradient(135deg, #f0f8ff, #e3f4fc);
+    border-bottom: 1px solid var(--border);
+  }
+  .pool-pair-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .pair-icons { display: flex; }
+  .pair-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border: 2px solid white;
+  }
+  .pair-icon:not(:first-child) { margin-left: -8px; }
+  .pair-icon.a { background: #dbeafe; }
+  .pair-icon.b { background: #e0f2fe; }
+  .pair-label { font-size: 15px; font-weight: 700; }
+  .pair-fee {
+    font-size: 10px; font-family: var(--mono);
+    background: white; border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 5px; color: var(--muted);
+  }
+
+  .pool-apy-big { font-size: 32px; font-weight: 700; font-family: var(--mono); color: var(--green); letter-spacing: -1px; }
+  .pool-apy-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .comp-section { padding: 14px 20px; border-bottom: 1px solid var(--border2); }
+  .comp-head { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); margin-bottom: 7px; }
+  .comp-bar { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .comp-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #5bbfe8); border-radius: 99px; }
+
+  .pool-rows {}
+  .pool-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 20px; border-bottom: 1px solid var(--border2); font-size: 13px;
+  }
+  .pool-row:last-child { border-bottom: none; }
+  .pool-row-lbl { color: var(--muted); }
+  .pool-row-val { font-family: var(--mono); font-weight: 600; }
+
+  /* REVENUE INFO */
+  .revenue-box {
+    margin: 16px 20px;
+    background: var(--primary-light);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .rev-title { font-size: 11px; font-weight: 600; color: var(--primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .rev-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; }
+  .rev-lbl { color: var(--muted); }
+  .rev-val { font-family: var(--mono); font-weight: 600; }
+
+  /* FORM */
+  .form-wrap { padding: 16px 20px; }
+  .field-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 6px; display: block; font-family: var(--mono); }
+  .field {
+    display: flex; border: 1px solid var(--border); border-radius: 9px;
+    overflow: hidden; margin-bottom: 10px; transition: border-color 0.15s;
+  }
+  .field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(42,159,214,0.1); }
+  .field input {
+    flex: 1; padding: 10px 14px; background: none; border: none; outline: none;
+    font-family: var(--mono); font-size: 13px; color: var(--text);
+  }
+  .field-token {
+    padding: 10px 14px; background: var(--bg2);
+    border-left: 1px solid var(--border);
+    font-size: 12px; font-family: var(--mono); font-weight: 500; color: var(--muted);
+  }
+
+  .est-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 9px; padding: 12px; margin-bottom: 14px;
+  }
+  .est-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+  .est-lbl { color: var(--muted); }
+  .est-val { font-family: var(--mono); font-weight: 600; }
+
+  .btn-block {
+    width: 100%; padding: 11px; font-size: 13px; font-weight: 600;
+    border-radius: 9px; cursor: pointer; border: none;
+    font-family: var(--sans); transition: all 0.15s;
+  }
+  .btn-block-primary { background: var(--primary); color: white; margin-bottom: 8px; }
+  .btn-block-primary:hover { background: var(--primary-dark); }
+  .btn-block-ghost { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn-block-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* STAKE CARD */
+  .stake-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border2);
+  }
+  .stake-row:last-child { border-bottom: none; }
+  .stake-left { display: flex; align-items: center; gap: 10px; }
+  .stake-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .stake-name { font-size: 13px; font-weight: 600; }
+  .stake-sub { font-size: 11px; color: var(--muted); }
+  .stake-right { text-align: right; }
+  .stake-pct { font-size: 14px; font-weight: 700; font-family: var(--mono); color: var(--primary); }
+  .stake-pct-lbl { font-size: 11px; color: var(--muted); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border); margin-top: 40px;
+    padding: 20px 24px;
+    max-width: 1080px; margin-left: auto; margin-right: auto;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); font-family: var(--mono);
+  }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+  .footer-links a:hover { color: var(--primary); }
+
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .hero { flex-direction: column; align-items: flex-start; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark">⚡</div>
+      Early<span>Vault</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Dashboard</a></li>
+      <li><a href="#">AI Sniper</a></li>
+      <li><a href="#">Stake $EARLY</a></li>
+      <li><a href="#">Pool</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="chip">● Mainnet</div>
+      <button class="btn btn-outline">0x4f…3a9e</button>
+      <button class="btn btn-primary" id="connectBtn">Connect Wallet</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <h1>AI-Powered Early Token Access</h1>
+      <p>Yapay zeka ile doğrulanmış token'ları sniper ile ilk anda al. $EARLY stake et, DEX gelirinden ve AI alımlarından pay kazan.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">$48.2M</div>
+        <div class="hero-stat-lbl">Total Value Locked</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">127</div>
+        <div class="hero-stat-lbl">Token Alındı</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">34.6%</div>
+        <div class="hero-stat-lbl">Pool APY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">💧</div>
+      <div class="stat-val blue">$48.2M</div>
+      <div class="stat-lbl">DIEM/ETH Havuzu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🤖</div>
+      <div class="stat-val">127</div>
+      <div class="stat-lbl">AI Onaylı Token</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📈</div>
+      <div class="stat-val green">34.6%</div>
+      <div class="stat-lbl">Pool APY</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🪙</div>
+      <div class="stat-val">$2.4M</div>
+      <div class="stat-lbl">$EARLY Stake Edildi</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-grid">
+
+    <!-- LEFT -->
+    <div>
+      <!-- Token List -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">AI Onaylı Tokenler</div>
+            <div class="card-sub">Sniper ile otomatik alım yapılan projeler</div>
+          </div>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;">Tümünü Gör</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab active">Tümü</button>
+          <button class="tab">Onaylı ✓</button>
+          <button class="tab">Beklemede</button>
+          <button class="tab">Havuzda</button>
+        </div>
+
+        <div class="token-row">
+          <div class="token-icon">🌊</div>
+          <div>
+            <div class="token-name">OceanFi Protocol</div>
+            <div class="token-meta">
+              <span class="badge badge-verified">✓ Onaylı</span>
+              <span class="badge badge-cat">DeFi</span>
+            </div>
+          </div>
+          <div class="token-right">
+            <div class="token-apy green">+41.2%</div>
+            <div class="token-apy-lbl">Pool APY</div>
+          </div>
+        </div>
+
+        <div class="token-row">
+          <div class="token-icon">⚡</div>
+          <div>
+            <div class="token-name">NovaDEX</div>
+            <div class="token-meta">
+              <span class="badge badge-verified">✓ Onaylı</span>
+              <span class="badge badge-cat">AMM</span>
+            </div>
+          </div>
+          <div class="token-right">
+            <div class="token-apy green">+29.8%</div>
+            <div class="token-apy-lbl">Pool APY</div>
+          </div>
+        </div>
+
+        <div class="token-row">
+          <div class="token-icon">🔬</div>
+          <div>
+            <div class="token-name">AlphaStake</div>
+            <div class="token-meta">
+              <span class="badge badge-pending">⏳ Beklemede</span>
+              <span class="badge badge-cat">Staking</span>
+            </div>
+          </div>
+          <div class="token-right">
+            <div class="token-apy amber">~52%</div>
+            <div class="token-apy-lbl">Tahmini APY</div>
+          </div>
+        </div>
+
+        <div class="token-row">
+          <div class="token-icon">🌿</div>
+          <div>
+            <div class="token-name">GreenYield</div>
+            <div class="token-meta">
+              <span class="badge badge-verified">✓ Onaylı</span>
+              <span class="badge badge-cat">Yield</span>
+            </div>
+          </div>
+          <div class="token-right">
+            <div class="token-apy green">+18.3%</div>
+            <div class="token-apy-lbl">Pool APY</div>
+          </div>
+        </div>
+
+        <div class="token-row">
+          <div class="token-icon">🔥</div>
+          <div>
+            <div class="token-name">FusionLayer</div>
+            <div class="token-meta">
+              <span class="badge badge-pending">⏳ Beklemede</span>
+              <span class="badge badge-cat">L2</span>
+            </div>
+          </div>
+          <div class="token-right">
+            <div class="token-apy amber">~67%</div>
+            <div class="token-apy-lbl">Tahmini APY</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- $EARLY Rewards -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">$EARLY Kazanım Dağılımı</div>
+          <div class="card-sub">Stake et, hem havuzdan hem AI alımlarından kazan</div>
+        </div>
+        <div class="stake-row">
+          <div class="stake-left">
+            <div class="stake-icon">💧</div>
+            <div>
+              <div class="stake-name">DIEM/ETH Havuz Payı</div>
+              <div class="stake-sub">DEX gelirinin %0.50'si havuza eklenir</div>
+            </div>
+          </div>
+          <div class="stake-right">
+            <div class="stake-pct">%0.50</div>
+            <div class="stake-pct-lbl">DEX gelirinden</div>
+          </div>
+        </div>
+        <div class="stake-row">
+          <div class="stake-left">
+            <div class="stake-icon">🤖</div>
+            <div>
+              <div class="stake-name">AI Alım Payı</div>
+              <div class="stake-sub">Stake oranına göre token payı</div>
+            </div>
+          </div>
+          <div class="stake-right">
+            <div class="stake-pct">Pro-rata</div>
+            <div class="stake-pct-lbl">Stake miktarına göre</div>
+          </div>
+        </div>
+        <div class="stake-row">
+          <div class="stake-left">
+            <div class="stake-icon">💰</div>
+            <div>
+              <div class="stake-name">DEX Geliri</div>
+              <div class="stake-sub">Toplam DEX gelirinin %1'i $EARLY sahiplerine</div>
+            </div>
+          </div>
+          <div class="stake-right">
+            <div class="stake-pct">%1</div>
+            <div class="stake-pct-lbl">DEX gelirinden</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Son İşlemler</div>
+          <div class="live">Canlı</div>
+        </div>
+        <div class="act-row">
+          <div class="act-icon">🤖</div>
+          <div>
+            <div class="act-title">AI Sniper — OceanFi alındı</div>
+            <div class="act-time">2 dakika önce</div>
+          </div>
+          <div class="act-val" style="color:var(--green);">+$8,400<div class="act-val-sub">Token alımı</div></div>
+        </div>
+        <div class="act-row">
+          <div class="act-icon">💧</div>
+          <div>
+            <div class="act-title">Havuza Likidite Eklendi</div>
+            <div class="act-time">0x9f…12cd · 18 dk önce</div>
+          </div>
+          <div class="act-val" style="color:var(--primary);">+$12,400<div class="act-val-sub">DIEM/ETH</div></div>
+        </div>
+        <div class="act-row">
+          <div class="act-icon">🪙</div>
+          <div>
+            <div class="act-title">$EARLY Stake Edildi</div>
+            <div class="act-time">0x3c…88fa · 1 saat önce</div>
+          </div>
+          <div class="act-val">50,000<div class="act-val-sub">$EARLY</div></div>
+        </div>
+        <div class="act-row">
+          <div class="act-icon">✅</div>
+          <div>
+            <div class="act-title">AI Onayı — NovaDEX</div>
+            <div class="act-time">5 gün önce</div>
+          </div>
+          <div class="act-val" style="color:var(--green);">96/100<div class="act-val-sub">Güven skoru</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+
+      <!-- Pool -->
+      <div class="card pool-card">
+        <div class="pool-top">
+          <div class="pool-pair-row">
+            <div class="pair-icons">
+              <div class="pair-icon a">💎</div>
+              <div class="pair-icon b">Ξ</div>
+            </div>
+            <span class="pair-label">DIEM / ETH</span>
+            <span class="pair-fee">0.3%</span>
+          </div>
+          <div class="pool-apy-big">34.6%</div>
+          <div class="pool-apy-lbl">Haftalık ortalama APY</div>
+        </div>
+
+        <div class="comp-section">
+          <div class="comp-head">
+            <span style="color:var(--primary);">DIEM 58%</span>
+            <span style="color:var(--muted);">ETH 42%</span>
+          </div>
+          <div class="comp-bar"><div class="comp-fill" style="width:58%;"></div></div>
+        </div>
+
+        <div class="pool-rows">
+          <div class="pool-row"><span class="pool-row-lbl">TVL</span><span class="pool-row-val">$48,248,331</span></div>
+          <div class="pool-row"><span class="pool-row-lbl">Hacim (24s)</span><span class="pool-row-val">$2.1M</span></div>
+          <div class="pool-row"><span class="pool-row-lbl">Komisyon (24s)</span><span class="pool-row-val">$6,300</span></div>
+          <div class="pool-row"><span class="pool-row-lbl">DIEM Fiyatı</span><span class="pool-row-val">$0.4812</span></div>
+        </div>
+
+        <div class="revenue-box">
+          <div class="rev-title">Gelir Dağılımı</div>
+          <div class="rev-row"><span class="rev-lbl">DEX geliri → Havuz</span><span class="rev-val" style="color:var(--primary);">%0.50</span></div>
+          <div class="rev-row"><span class="rev-lbl">DEX geliri → $EARLY</span><span class="rev-val" style="color:var(--green);">%0.50</span></div>
+          <div class="rev-row"><span class="rev-lbl">Toplam DEX payı</span><span class="rev-val">%1.00</span></div>
+        </div>
+      </div>
+
+      <!-- Add Liquidity -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">Likidite Ekle</div></div>
+        <div class="form-wrap">
+          <label class="field-label">DIEM miktarı</label>
+          <div class="field">
+            <input type="text" value="1,250.00" placeholder="0.00">
+            <div class="field-token">DIEM</div>
+          </div>
+          <label class="field-label">ETH miktarı (otomatik)</label>
+          <div class="field">
+            <input type="text" value="0.312" placeholder="0.00">
+            <div class="field-token">ETH</div>
+          </div>
+          <div class="est-box">
+            <div class="est-row"><span class="est-lbl">Havuz payın</span><span class="est-val">0.0026%</span></div>
+            <div class="est-row"><span class="est-lbl">Tahmini günlük kazanç</span><span class="est-val" style="color:var(--green);">+$1.84</span></div>
+            <div class="est-row"><span class="est-lbl">Gas tahmini</span><span class="est-val">~$4.20</span></div>
+          </div>
+          <button class="btn-block btn-block-primary">Havuza Ekle</button>
+          <button class="btn-block btn-block-ghost">İşlemi Önizle</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>Early Vault Protocol · v2.4.1 · Ethereum Mainnet</span>
+  <div class="footer-links">
+    <a href="#">Docs</a>
+    <a href="#">GitHub</a>
+    <a href="#">Audit</a>
+    <a href="#">Discord</a>
+    <a href="#">Twitter</a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      t.closest('.tab-bar').querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+  document.getElementById('connectBtn').addEventListener('click', function() {
+    this.textContent = '✓ Bağlandı';
+    this.style.background = 'var(--green)';
+  });
+</script>
+</body>
+</html>
